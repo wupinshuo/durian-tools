@@ -16,6 +16,7 @@ import {
   faImage,
   faLock,
   faClock,
+  faGlobe,
 } from "@fortawesome/free-solid-svg-icons";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 
@@ -116,6 +117,13 @@ export default function Navbar() {
             >
               <FontAwesomeIcon icon={faClock} className="tool-nav-icon" />
               <span>时间戳</span>
+            </Link>
+            <Link
+              href="/ip"
+              className={`tool-nav-link ${pathname === "/ip" ? "active" : ""}`}
+            >
+              <FontAwesomeIcon icon={faGlobe} className="tool-nav-icon" />
+              <span>公网IP</span>
             </Link>
           </div>
         </div>

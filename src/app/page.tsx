@@ -12,6 +12,7 @@ import {
   faLock,
   faClock,
   faPlus,
+  faGlobe,
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function Home() {
@@ -76,6 +77,13 @@ export default function Home() {
             description="时间戳与日期时间相互转换"
             icon={faClock}
             href="/timestamp"
+          />
+
+          <ToolCard
+            title="公网IP查询"
+            description="实时查看当前访问设备的IP信息"
+            icon={faGlobe}
+            href="/ip"
           />
 
           <ToolCard

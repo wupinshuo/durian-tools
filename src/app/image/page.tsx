@@ -17,6 +17,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AlertContainer from "@/components/ui/AlertContainer";
 
 type ConversionMode = "toBase64" | "fromBase64";
 
@@ -34,7 +35,22 @@ export default function ImagePage() {
   // 处理剪贴板粘贴
   const handlePaste = useCallback(async () => {
     try {
+      // 检查剪贴板API支持
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        if (window.showAlert) {
+          window.showAlert("您的浏览器不支持剪贴板API，请手动上传图片", "info");
+        }
+        return;
+      }
+
       const clipboardItems = await navigator.clipboard.read();
+      
+      if (!clipboardItems || clipboardItems.length === 0) {
+        if (window.showAlert) {
+          window.showAlert("剪贴板为空", "info");
+        }
+        return;
+      }
       
       for (const clipboardItem of clipboardItems) {
         for (const type of clipboardItem.types) {
@@ -74,23 +90,58 @@ export default function ImagePage() {
       }
     } catch (error) {
       console.error('Paste failed:', error);
-      if (window.showAlert) {
-        window.showAlert("粘贴失败，请确保浏览器支持剪贴板访问", "error");
+      const errorMessage = error instanceof Error ? error.message : '未知错误';
+      
+      if (errorMessage.includes('Document is not focused')) {
+        if (window.showAlert) {
+          window.showAlert("请确保页面处于焦点状态，然后再试", "info");
+        }
+      } else if (errorMessage.includes('denied')) {
+        if (window.showAlert) {
+          window.showAlert("剪贴板访问被拒绝，请在浏览器中允许剪贴板权限", "error");
+        }
+      } else {
+        if (window.showAlert) {
+          window.showAlert("粘贴失败，请尝试点击粘贴按钮或手动上传图片", "error");
+        }
       }
     }
   }, [conversionMode]);
 
   // 监听全局键盘事件
   React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'v' && conversionMode === "toBase64") {
+    const handleKeyDown = async (e: KeyboardEvent) => {
+      // 检查是否是粘贴快捷键 (Ctrl+V 或 Cmd+V)
+      const isPasteKey = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
+      
+      if (isPasteKey && conversionMode === "toBase64") {
+        // 检查焦点是否在输入框中，如果是则不拦截
+        const activeElement = document.activeElement;
+        const isInputFocused = activeElement && (
+          activeElement.tagName === 'INPUT' ||
+          activeElement.tagName === 'TEXTAREA' ||
+          (activeElement as HTMLElement).contentEditable === 'true'
+        );
+        
+        // 如果焦点在输入框中，不拦截默认行为
+        if (isInputFocused) {
+          return;
+        }
+        
         e.preventDefault();
-        handlePaste();
+        e.stopPropagation();
+        
+        try {
+          await handlePaste();
+        } catch (error) {
+          console.error('Keyboard paste failed:', error);
+        }
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    // 使用 capture 选项确保事件能被正确捕获
+    document.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => document.removeEventListener('keydown', handleKeyDown, { capture: true });
   }, [conversionMode, handlePaste]);
 
   // 处理文件上传
@@ -260,11 +311,12 @@ export default function ImagePage() {
     try {
       await navigator.clipboard.writeText(base64Output);
       if (window.showAlert) {
-        window.showAlert("Base64数据已复制到剪贴板", "success");
+        window.showAlert("✅ Base64数据已成功复制到剪贴板", "success");
       }
     } catch (error) {
+      console.error('Copy failed:', error);
       if (window.showAlert) {
-        window.showAlert("复制失败", "error");
+        window.showAlert("❌ 复制失败，请手动选择复制", "error");
       }
     }
   };
@@ -388,10 +440,14 @@ export default function ImagePage() {
                     type="button"
                     onClick={handlePaste}
                     className="btn btn-outline"
+                    title="点击此按钮粘贴剪贴板中的图片，或使用 Cmd+V (macOS) / Ctrl+V (Windows)"
                   >
                     <FontAwesomeIcon icon={faClipboard} className="mr-2" />
-                    粘贴剪贴板图片 (Ctrl+V)
+                    粘贴剪贴板图片 (⌘+V / Ctrl+V)
                   </button>
+                  <p className="text-xs mt-2 text-gray-500 dark:text-gray-400">
+                    💡 macOS用户：请确保允许浏览器访问剪贴板权限
+                  </p>
                 </div>
               </div>
 
@@ -516,14 +572,17 @@ export default function ImagePage() {
               </ul>
               <p className="mt-3"><strong>快捷操作:</strong></p>
               <ul className="list-disc list-inside ml-4 space-y-1">
-                <li>在"转换为Base64"模式下，按 Ctrl+V (或 Cmd+V) 可快速粘贴剪贴板图片</li>
+                <li>在"转换为Base64"模式下，按 ⌘+V (macOS) 或 Ctrl+V (Windows) 可快速粘贴剪贴板图片</li>
                 <li>支持从截图工具、图片编辑器等应用直接复制粘贴图片</li>
+                <li>如果快捷键不工作，请点击"粘贴剪贴板图片"按钮</li>
+                <li>macOS用户：首次使用时浏览器可能会询问剪贴板访问权限，请选择"允许"</li>
               </ul>
             </div>
           </div>
         </div>
       </div>
       <Footer />
+      <AlertContainer />
     </>
   );
 }

@@ -5,7 +5,8 @@
       "mcp__ide__getDiagnostics",
       "Bash(pnpm run lint)",
       "Bash(pnpm run:*)",
-      "Bash(pnpm dev:*)"
+      "Bash(pnpm dev:*)",
+      "Bash(pnpm build:*)"
     ],
     "deny": [],
     "ask": [],

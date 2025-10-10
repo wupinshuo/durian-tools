@@ -2,7 +2,7 @@
 
 ## 项目概述
 
-榴莲工具 (Durian Tools) 是一个实用工具聚合平台，采用 Next.js + TypeScript + Tailwind CSS 技术栈构建。项目提供多种开发和日常使用的工具，包括待办事项管理、JSON 对比、JWT 解析、CSV 查询等功能。
+榴莲工具 (Durian Tools) 是一个实用工具聚合平台，采用 Next.js + TypeScript + Tailwind CSS 技术栈构建。项目提供多种开发和日常使用的工具，包括待办事项管理、JSON 对比、JWT 解析、CSV 查询、图片转换、密码生成、时间戳转换、IP 地址查询等功能。
 
 ## 技术栈信息
 
@@ -47,8 +47,12 @@ pnpm deploy
 src/
 ├── app/                    # Next.js App Router 页面
 │   ├── csv/page.tsx       # CSV查询工具
+│   ├── image/page.tsx     # 图片转换工具
+│   ├── ip/page.tsx        # IP地址查询工具
 │   ├── json/page.tsx      # JSON对比工具
 │   ├── jwt/page.tsx       # JWT解析工具
+│   ├── password/page.tsx  # 随机密码生成工具
+│   ├── timestamp/page.tsx # 时间戳转换工具
 │   ├── todo/page.tsx      # 待办事项工具
 │   ├── layout.tsx         # 根布局
 │   ├── page.tsx          # 首页
@@ -96,6 +100,33 @@ src/
    - 分页浏览 (25/50/100/200)
    - 导出表格为图片
    - 数据统计信息
+
+5. **图片转换工具** (`/image`)
+   - 图片转Base64编码
+   - Base64解码为图片
+   - 支持文件上传、URL链接
+   - 剪贴板图片粘贴（Ctrl/Cmd+V）
+   - 图片预览和下载
+
+6. **随机密码生成器** (`/password`)
+   - 自定义密码长度
+   - 可选字符类型（大小写、数字、符号）
+   - 一键复制
+   - 批量生成
+
+7. **时间戳转换工具** (`/timestamp`)
+   - 时间戳转日期时间
+   - 日期时间转时间戳
+   - 支持毫秒/秒级时间戳
+   - 多时区支持
+
+8. **IP 地址查询工具** (`/ip`)
+   - 自动获取当前公网IP
+   - 显示地理位置信息（国家、省份、城市）
+   - ISP运营商信息
+   - 时区、经纬度、ASN
+   - 支持查询指定IP地址
+   - 一键复制IP信息
 
 ### 主题与样式
 
